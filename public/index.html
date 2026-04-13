@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Leave a Review</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+
+    <!-- ====== LOADING ====== -->
+    <div id="screen-loading" class="screen active">
+      <div class="card">
+        <div class="loader"></div>
+        <p>Loading...</p>
+      </div>
+    </div>
+
+    <!-- ====== ERROR ====== -->
+    <div id="screen-error" class="screen">
+      <div class="card">
+        <div class="icon">&#128533;</div>
+        <h2>Something went wrong</h2>
+        <p id="error-message">Business not found</p>
+      </div>
+    </div>
+
+    <!-- ====== STEP 1: RATING ====== -->
+    <div id="screen-rating" class="screen">
+      <div class="card">
+        <div id="biz-logo-wrap" class="logo-wrap" style="display:none">
+          <img id="biz-logo" class="biz-logo" alt="Logo">
+        </div>
+        <h1 id="biz-name">Business</h1>
+        <p class="sub">How was your experience?</p>
+
+        <div class="stars" id="stars" role="group" aria-label="Star rating">
+          <button class="star" data-r="1" aria-label="1 star">&#9733;</button>
+          <button class="star" data-r="2" aria-label="2 stars">&#9733;</button>
+          <button class="star" data-r="3" aria-label="3 stars">&#9733;</button>
+          <button class="star" data-r="4" aria-label="4 stars">&#9733;</button>
+          <button class="star" data-r="5" aria-label="5 stars">&#9733;</button>
+        </div>
+        <p class="rating-text" id="rating-text">&nbsp;</p>
+
+        <button id="btn-next" class="btn primary" disabled>Next</button>
+      </div>
+    </div>
+
+    <!-- ====== STEP 2A: NEGATIVE (< 3) ====== -->
+    <div id="screen-negative" class="screen">
+      <div class="card">
+        <div class="icon">&#128591;</div>
+        <h2>Thank You for Your Honesty</h2>
+        <p class="message">
+          We're sorry we didn't meet your expectations.
+          Your feedback matters and we'll work hard to improve.
+        </p>
+        <textarea id="negative-feedback" class="textarea"
+          placeholder="Tell us what went wrong (optional)..." rows="3"
+          maxlength="1000"></textarea>
+        <button id="btn-send-feedback" class="btn secondary">Send Feedback</button>
+        <p class="tiny" id="feedback-sent" style="display:none">&#9989; Feedback sent. Thank you!</p>
+      </div>
+    </div>
+
+    <!-- ====== STEP 2B: POSITIVE (≥ 3) — AI REVIEW ====== -->
+    <div id="screen-positive" class="screen">
+      <div class="card">
+        <div class="icon">&#127881;</div>
+        <h2>Glad You Had a Great Time!</h2>
+        <p class="sub">Here's a ready-made review for you:</p>
+
+        <div class="review-box" id="review-box">
+          <div class="review-stars" id="review-stars"></div>
+          <p class="review-text" id="review-text">Loading review...</p>
+        </div>
+
+        <div class="actions">
+          <button id="btn-copy" class="btn secondary">
+            &#128203; Copy Review
+          </button>
+          <button id="btn-regenerate" class="btn outline">
+            &#128260; Generate Another
+          </button>
+        </div>
+
+        <button id="btn-go-google" class="btn google">
+          <svg viewBox="0 0 24 24" width="18" height="18" style="margin-right:8px" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          Post on Google &rarr;
+        </button>
+
+        <p class="tiny">
+          You'll be taken to Google Maps to paste &amp; submit your review
+        </p>
+      </div>
+    </div>
+
+    <!-- ====== COPIED TOAST ====== -->
+    <div id="toast" class="toast" role="status" aria-live="polite">&#9989; Copied to clipboard!</div>
+
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

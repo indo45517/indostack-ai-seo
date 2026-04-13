@@ -1,0 +1,71 @@
+{
+  "name": "Generate AI Review",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "generate-review",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300],
+      "webhookId": "generate-review"
+    },
+    {
+      "parameters": {
+        "resource": "chat",
+        "model": "gpt-4o-mini",
+        "messages": {
+          "values": [
+            {
+              "content": "You write authentic, natural customer reviews. Keep them genuine, short, and believable. Never use phrases like 'highly recommend' or 'best ever'.",
+              "role": "system"
+            },
+            {
+              "content": "Write a Google review for \"{{ $json.body.businessName }}\" ({{ $json.body.industry }}). Rating: {{ $json.body.rating }}/5. Mention: {{ $json.body.keywords.join(', ') }}. Keep it 2-3 sentences, casual tone. Just the review text.",
+              "role": "user"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.85,
+          "maxTokens": 150
+        }
+      },
+      "id": "openai-1",
+      "name": "Generate Review",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1,
+      "position": [480, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "YOUR_OPENAI_CREDENTIAL_ID",
+          "name": "OpenAI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ review: $json.message.content.trim() }) }}"
+      },
+      "id": "respond-1",
+      "name": "Send Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{ "node": "Generate Review", "type": "main", "index": 0 }]]
+    },
+    "Generate Review": {
+      "main": [[{ "node": "Send Response", "type": "main", "index": 0 }]]
+    }
+  }
+}

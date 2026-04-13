@@ -1,0 +1,216 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #4F46E5;
+  --bg: #0f0c29;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  color: #333;
+}
+
+.container {
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Screens */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeUp 0.4s ease; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Card */
+.card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 36px 28px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+  text-align: center;
+}
+
+/* Logo */
+.logo-wrap {
+  margin-bottom: 12px;
+}
+.biz-logo {
+  height: 48px;
+  object-fit: contain;
+}
+
+/* Typography */
+h1 { font-size: 22px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; }
+h2 { font-size: 20px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+.sub { font-size: 15px; color: #777; margin-bottom: 24px; }
+.message { font-size: 15px; color: #555; line-height: 1.6; margin-bottom: 20px; }
+.tiny { font-size: 12px; color: #aaa; margin-top: 12px; }
+.icon { font-size: 52px; margin-bottom: 12px; }
+
+/* ====== STARS ====== */
+.stars {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 20px 0 8px;
+}
+
+.star {
+  font-size: 40px;
+  background: none;
+  border: none;
+  color: #ddd;
+  cursor: pointer;
+  transition: transform 0.15s, color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  line-height: 1;
+  padding: 4px;
+}
+
+.star:active { transform: scale(1.3); }
+.star.active { color: #FBBF24; }
+.star.hover { color: #FDE68A; }
+
+.rating-text {
+  font-size: 14px;
+  color: #999;
+  font-weight: 500;
+  min-height: 20px;
+  margin-bottom: 20px;
+}
+
+/* ====== BUTTONS ====== */
+.btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:disabled { opacity: 0.35; pointer-events: none; }
+
+.btn.primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn.primary:active { transform: scale(0.97); }
+
+.btn.secondary {
+  background: #F3F4F6;
+  color: #333;
+}
+
+.btn.outline {
+  background: transparent;
+  color: var(--primary);
+  border: 1.5px solid var(--primary);
+}
+
+.btn.google {
+  background: #1a73e8;
+  color: #fff;
+  margin-top: 16px;
+  padding: 15px;
+  font-size: 16px;
+}
+.btn.google:active { background: #1557b0; }
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+.actions .btn { flex: 1; }
+
+/* ====== REVIEW BOX ====== */
+.review-box {
+  background: #F9FAFB;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 16px;
+  margin: 16px 0;
+  text-align: left;
+}
+
+.review-stars {
+  color: #FBBF24;
+  font-size: 16px;
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+}
+
+.review-text {
+  font-size: 14px;
+  color: #444;
+  line-height: 1.6;
+}
+
+/* ====== TEXTAREA ====== */
+.textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  resize: vertical;
+  margin-bottom: 12px;
+  outline: none;
+}
+.textarea:focus { border-color: var(--primary); }
+
+/* ====== TOAST ====== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #1a1a2e;
+  color: #fff;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 999;
+  pointer-events: none;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ====== LOADER ====== */
+.loader {
+  width: 36px; height: 36px;
+  border: 3px solid #eee;
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ====== MOBILE ====== */
+@media (max-width: 400px) {
+  .card { padding: 28px 20px; }
+  .star { font-size: 34px; }
+}
