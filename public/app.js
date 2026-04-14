@@ -10,6 +10,7 @@
   let rating = 0;
   let businessConfig = null;
   let currentReview = '';
+  let reviewLogId = null; // Tracks the Review document ID for status updates
 
   // ===== DOM =====
   const $ = (id) => document.getElementById(id);
@@ -121,16 +122,47 @@
   }
 
   // ===== Next button =====
-  $('btn-next').addEventListener('click', () => {
+  $('btn-next').addEventListener('click', async () => {
     if (rating < 3) {
-      // NEGATIVE: Show thank you
+      // NEGATIVE: log as filtered, show feedback screen
       showScreen('negative');
+      logReview('filtered');
     } else {
-      // POSITIVE: Generate AI review
+      // POSITIVE: log as ai_generated, show review screen
       showScreen('positive');
       generateReview();
+      logReview('ai_generated');
     }
   });
+
+  // ===== Log review event =====
+  async function logReview(status) {
+    try {
+      const res = await fetch('/api/track', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ businessId, rating, status })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        reviewLogId = data.reviewId;
+      }
+    } catch (_) {
+      // Non-blocking — tracking failure should never break the customer flow
+    }
+  }
+
+  // ===== Update review status =====
+  async function updateReviewStatus(status, extras) {
+    if (!reviewLogId) return;
+    try {
+      await fetch(`/api/track/${reviewLogId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, ...extras })
+      });
+    } catch (_) {}
+  }
 
   // ===== Generate AI Review =====
   async function generateReview() {
@@ -159,6 +191,9 @@
       $('review-text').textContent = currentReview;
       $('btn-copy').disabled = false;
       $('btn-go-google').disabled = false;
+
+      // Update log with generated text
+      updateReviewStatus('ai_generated', { reviewText: currentReview });
     } catch (err) {
       $('review-text').textContent = 'Could not generate review. Please write your own!';
     }
@@ -174,6 +209,7 @@
     if (!currentReview) return;
     await copyText(currentReview);
     showToast();
+    updateReviewStatus('copied', { reviewText: currentReview });
   });
 
   // ===== Go to Google =====
@@ -185,6 +221,7 @@
 ${currentReview}`;
     await copyText(pasteText);
     showToast();
+    updateReviewStatus('redirected_to_google', { reviewText: currentReview });
 
     // Wait a moment so user sees the toast, then redirect
     setTimeout(() => {
@@ -194,9 +231,11 @@ ${currentReview}`;
 
   // ===== Send negative feedback (optional) =====
   $('btn-send-feedback').addEventListener('click', async () => {
-    // Could send to backend/n8n here
+    const feedbackEl = $('negative-feedback');
+    const feedbackText = feedbackEl ? feedbackEl.value || '' : '';
+    updateReviewStatus('filtered', { feedbackText });
     $('btn-send-feedback').style.display = 'none';
-    $('negative-feedback').style.display = 'none';
+    if (feedbackEl) feedbackEl.style.display = 'none';
     $('feedback-sent').style.display = 'block';
   });
 

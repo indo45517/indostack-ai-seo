@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Review System</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    }
+    .logo { text-align: center; margin-bottom: 24px; }
+    .logo h1 { font-size: 22px; color: #1a1a2e; }
+    .logo p { color: #888; font-size: 14px; margin-top: 4px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: #555; margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%; padding: 11px 14px;
+      border: 1.5px solid #e0e0e0; border-radius: 8px;
+      font-size: 14px; outline: none; transition: border 0.2s;
+    }
+    .form-group input:focus { border-color: #4F46E5; }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      background: #4F46E5; color: white; margin-top: 8px;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: #4338CA; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .error {
+      background: #FEF2F2; color: #DC2626; padding: 10px 14px;
+      border-radius: 8px; font-size: 13px; margin-bottom: 16px;
+      display: none;
+    }
+    .error.show { display: block; }
+    .footer {
+      text-align: center; margin-top: 20px; font-size: 13px; color: #888;
+    }
+    .footer a { color: #4F46E5; text-decoration: none; font-weight: 500; }
+    .footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <h1>&#128202; Review System</h1>
+      <p>Login to your dashboard</p>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@business.com" required autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" required autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn" id="btn-login">Login</button>
+    </form>
+
+    <!-- Signup disabled — accounts created by admin only -->
+  </div>
+
+  <script>
+    // Check if already logged in
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.user) {
+          window.location.href = ['super_admin', 'seo_manager'].includes(data.user.role) ? '/admin' : '/dashboard';
+        }
+      })
+      .catch(function() {});
+
+    document.getElementById('login-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var btn = document.getElementById('btn-login');
+      var errorEl = document.getElementById('error');
+
+      btn.disabled = true;
+      btn.textContent = 'Logging in...';
+      errorEl.classList.remove('show');
+
+      try {
+        var res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
+          })
+        });
+
+        var data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+
+        localStorage.setItem('token', data.token);
+
+        if (['super_admin', 'seo_manager'].includes(data.user.role)) {
+          window.location.href = '/admin';
+        } else if (data.user.business) {
+          window.location.href = '/dashboard';
+        } else {
+          window.location.href = '/dashboard?setup=true';
+        }
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Login';
+      }
+    });
+  </script>
+</body>
+</html>

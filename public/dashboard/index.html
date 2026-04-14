@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Review System</title>
+  <link rel="stylesheet" href="/dashboard/dashboard.css">
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar">
+    <div class="sidebar-header">
+      <h2>&#128202;</h2>
+      <span class="brand">ReviewPro</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#overview" class="nav-link active" data-page="overview">&#128200; Overview</a></li>
+      <li><a href="#reviews" class="nav-link" data-page="reviews">&#128172; Reviews</a></li>
+      <li><a href="#seo" class="nav-link" data-page="seo">&#128269; SEO Score</a></li>
+      <li><a href="#reports" class="nav-link" data-page="reports">&#128196; Reports</a></li>
+      <li><a href="#qr" class="nav-link" data-page="qr">&#128241; QR Code</a></li>
+      <li><a href="#settings" class="nav-link" data-page="settings">&#9881; Settings</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <span id="user-name">Loading...</span>
+        <span id="user-email" class="email"></span>
+      </div>
+      <button id="btn-logout" class="logout-btn">Logout</button>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main">
+
+    <!-- OVERVIEW PAGE -->
+    <div id="page-overview" class="page active">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p id="biz-name-header" class="sub"></p>
+      </div>
+
+      <div class="stat-cards" id="stat-cards">
+        <div class="stat-card">
+          <span class="stat-value" id="s-total">&#8212;</span>
+          <span class="stat-label">Total Reviews</span>
+        </div>
+        <div class="stat-card positive">
+          <span class="stat-value" id="s-positive">&#8212;</span>
+          <span class="stat-label">Published</span>
+        </div>
+        <div class="stat-card warning">
+          <span class="stat-value" id="s-filtered">&#8212;</span>
+          <span class="stat-label">Filtered</span>
+        </div>
+        <div class="stat-card info">
+          <span class="stat-value" id="s-rating">&#8212;</span>
+          <span class="stat-label">Avg Rating</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>&#128202; Rating Distribution</h3>
+          <div id="rating-bars" class="rating-bars"></div>
+        </div>
+        <div class="card">
+          <h3>&#128200; Weekly Trend</h3>
+          <div id="trend-info" class="trend-info"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>&#128172; Recent Reviews</h3>
+        <div id="recent-reviews" class="review-list"></div>
+      </div>
+    </div>
+
+    <!-- REVIEWS PAGE -->
+    <div id="page-reviews" class="page">
+      <div class="page-header">
+        <h1>All Reviews</h1>
+        <div class="filters">
+          <select id="filter-status" class="filter-select">
+            <option value="">All Status</option>
+            <option value="filtered">Filtered (Negative)</option>
+            <option value="redirected_to_google">Published</option>
+            <option value="ai_generated">AI Generated</option>
+          </select>
+          <select id="filter-rating" class="filter-select">
+            <option value="">All Ratings</option>
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+          </select>
+        </div>
+      </div>
+      <div id="all-reviews" class="review-list"></div>
+      <div id="pagination" class="pagination"></div>
+    </div>
+
+    <!-- SEO PAGE -->
+    <div id="page-seo" class="page">
+      <div class="page-header">
+        <h1>&#128269; SEO Monitoring</h1>
+      </div>
+
+      <div class="seo-score-wrap">
+        <div class="seo-circle" id="seo-circle">
+          <span class="seo-number" id="seo-score">&#8212;</span>
+          <span class="seo-label">SEO Score</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Score Breakdown</h3>
+          <div id="seo-breakdown" class="breakdown-list"></div>
+        </div>
+        <div class="card">
+          <h3>Key Metrics</h3>
+          <div id="seo-metrics" class="metrics-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>&#127991; Top Keywords from Reviews</h3>
+        <div id="keywords" class="keyword-cloud"></div>
+      </div>
+
+      <div class="card">
+        <h3>&#128161; Recommendations</h3>
+        <div id="recommendations" class="rec-list"></div>
+      </div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div id="page-reports" class="page">
+      <div class="page-header">
+        <h1>&#128196; Reports</h1>
+      </div>
+      <div class="card">
+        <h3>Generate Report</h3>
+        <div class="report-controls">
+          <select id="report-type" class="filter-select">
+            <option value="weekly">Weekly</option>
+            <option value="monthly" selected>Monthly</option>
+            <option value="custom">Custom Range</option>
+          </select>
+          <div id="custom-dates" style="display:none" class="date-row">
+            <input type="date" id="report-from" class="date-input">
+            <span>to</span>
+            <input type="date" id="report-to" class="date-input">
+          </div>
+          <div class="report-buttons">
+            <button id="btn-gen-report" class="btn primary">&#128202; Generate Report</button>
+            <button id="btn-dl-pdf" class="btn secondary">&#128229; Download PDF</button>
+          </div>
+        </div>
+      </div>
+      <div id="report-result" class="card" style="display:none">
+        <h3>Report Summary</h3>
+        <div id="report-data"></div>
+      </div>
+      <div class="card">
+        <h3>Past Reports</h3>
+        <div id="report-history"></div>
+      </div>
+    </div>
+
+    <!-- QR PAGE -->
+    <div id="page-qr" class="page">
+      <div class="page-header">
+        <h1>&#128241; QR Code</h1>
+      </div>
+      <div class="card" style="text-align:center">
+        <p class="sub" style="margin-bottom:16px">Your review page QR code</p>
+        <img id="qr-image" class="qr-img" alt="QR Code">
+        <p id="review-url" class="review-url"></p>
+        <div class="qr-buttons">
+          <a id="qr-download" class="btn secondary" download="qr-code.png">&#128229; Download PNG</a>
+          <a id="qr-card" class="btn primary" target="_blank" rel="noopener noreferrer">&#128424; Print Card</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="page-settings" class="page">
+      <div class="page-header">
+        <h1>&#9881; Settings</h1>
+      </div>
+      <div class="card">
+        <h3>Business Information</h3>
+        <form id="settings-form">
+          <div class="form-group">
+            <label for="set-name">Business Name</label>
+            <input type="text" id="set-name">
+          </div>
+          <div class="form-group">
+            <label for="set-industry">Industry</label>
+            <select id="set-industry">
+              <option value="restaurant">Restaurant</option>
+              <option value="hotel">Hotel</option>
+              <option value="salon">Salon / Spa</option>
+              <option value="clinic">Clinic</option>
+              <option value="retail">Retail</option>
+              <option value="gym">Gym / Fitness</option>
+              <option value="education">Education</option>
+              <option value="ca">Chartered Accountant</option>
+              <option value="service">Service Business</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="set-color">Brand Color</label>
+            <input type="color" id="set-color">
+          </div>
+          <div class="form-group">
+            <label for="set-context">AI Context</label>
+            <textarea id="set-context" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="set-keywords">AI Keywords (comma-separated)</label>
+            <input type="text" id="set-keywords">
+          </div>
+          <button type="submit" class="btn primary">Save Changes</button>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <div id="dash-toast" class="dash-toast"></div>
+
+  <script src="/dashboard/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+✅ MongoDB connected
+🚀 Indostack SEO Platform running on port 3000

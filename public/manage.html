@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Client &mdash; Indostack SEO</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+
+    .header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100; }
+    .header-left { display: flex; align-items: center; gap: 14px; }
+    .back-btn { background: rgba(255,255,255,0.15); color: white; text-decoration: none; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 500; transition: background 0.2s; white-space: nowrap; }
+    .back-btn:hover { background: rgba(255,255,255,0.25); }
+    .header h1 { font-size: 17px; font-weight: 600; }
+    .biz-sub { font-size: 11px; opacity: 0.55; margin-top: 2px; }
+    .btn-hdr { background: rgba(255,255,255,0.15); color: white; border: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-hdr:hover { background: rgba(255,255,255,0.25); }
+
+    .tab-nav { background: white; border-bottom: 1px solid #E5E7EB; display: flex; padding: 0 28px; overflow-x: auto; }
+    .tab-btn { padding: 14px 20px; font-size: 13px; font-weight: 500; color: #6B7280; background: none; border: none; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; transition: color 0.15s, border-color 0.15s; }
+    .tab-btn:hover { color: #374151; }
+    .tab-btn.active { color: #4F46E5; border-bottom-color: #4F46E5; font-weight: 600; }
+
+    .page { display: none; padding: 24px 28px 48px; }
+    .page.active { display: block; }
+
+    .card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); margin-bottom: 16px; }
+    .card h3 { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: #374151; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: white; border-radius: 12px; padding: 16px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+    .stat-card .num { font-size: 26px; font-weight: 700; line-height: 1; color: #1a1a2e; }
+    .stat-card .lbl { font-size: 11px; color: #6B7280; margin-top: 4px; font-weight: 500; }
+    .stat-card.green .num { color: #059669; }
+    .stat-card.amber .num { color: #D97706; }
+    .stat-card.blue .num { color: #2563EB; }
+    .stat-card.purple .num { color: #7C3AED; }
+
+    .rating-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 13px; }
+    .stars { width: 32px; color: #F59E0B; font-weight: 600; flex-shrink: 0; }
+    .bar-track { flex: 1; background: #F3F4F6; border-radius: 100px; height: 8px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 100px; }
+    .bar-fill.high { background: #059669; }
+    .bar-fill.mid { background: #F59E0B; }
+    .bar-fill.low { background: #EF4444; }
+    .bar-count { width: 28px; text-align: right; color: #6B7280; font-size: 12px; flex-shrink: 0; }
+
+    .review-item { padding: 14px 0; border-bottom: 1px solid #F3F4F6; }
+    .review-item:last-child { border-bottom: none; }
+    .review-header { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+    .review-name { font-size: 13px; font-weight: 600; }
+    .review-rating { color: #F59E0B; font-size: 13px; }
+    .review-date { font-size: 11px; color: #9CA3AF; margin-left: auto; }
+    .review-text { font-size: 13px; color: #374151; line-height: 1.5; margin-bottom: 5px; }
+    .status-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .badge-redirected_to_google { background: #DCFCE7; color: #15803D; }
+    .badge-ai_generated { background: #DBEAFE; color: #1D4ED8; }
+    .badge-copied { background: #EDE9FE; color: #6D28D9; }
+    .badge-filtered { background: #FEE2E2; color: #B91C1C; }
+    .badge-pending { background: #FEF3C7; color: #92400E; }
+
+    .pagination { display: flex; gap: 6px; margin-top: 16px; flex-wrap: wrap; }
+    .pagination button { padding: 6px 12px; border: 1px solid #E5E7EB; background: white; border-radius: 6px; font-size: 13px; cursor: pointer; }
+    .pagination button.active, .pagination button:hover { background: #4F46E5; border-color: #4F46E5; color: white; }
+
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .filter-bar label { font-size: 12px; color: #6B7280; }
+    .filter-bar select { padding: 7px 12px; border: 1px solid #E5E7EB; border-radius: 8px; font-size: 13px; background: white; cursor: pointer; }
+
+    .seo-score-wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .score-circle { width: 100px; height: 100px; border-radius: 50%; background: conic-gradient(#4F46E5 0deg, #e0e0e0 0deg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .score-inner { width: 76px; height: 76px; border-radius: 50%; background: white; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .score-num { font-size: 22px; font-weight: 700; color: #1a1a2e; line-height: 1; }
+    .score-max { font-size: 11px; color: #9CA3AF; }
+    .breakdown-item, .metric-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #F3F4F6; font-size: 13px; }
+    .breakdown-item:last-child, .metric-item:last-child { border-bottom: none; }
+    .rec-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #F3F4F6; }
+    .rec-item:last-child { border-bottom: none; }
+    .rec-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .rec-title { font-size: 13px; font-weight: 600; }
+    .rec-desc { font-size: 12px; color: #6B7280; margin-top: 2px; }
+    .keyword-tag { display: inline-block; background: #EEF2FF; color: #4338CA; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500; margin: 3px 3px 3px 0; }
+
+    .qr-wrap { text-align: center; }
+    .qr-wrap img { max-width: 180px; border-radius: 12px; border: 3px solid #E5E7EB; margin-bottom: 14px; }
+    .qr-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .qr-link { display: inline-block; padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; text-decoration: none; background: #EEF2FF; color: #4338CA; transition: background 0.15s; }
+    .qr-link:hover { background: #E0E7FF; }
+
+    .progress-bar-outer { background: #E5E7EB; border-radius: 100px; height: 10px; overflow: hidden; margin-top: 8px; }
+    .progress-bar-inner { height: 100%; border-radius: 100px; background: linear-gradient(90deg, #4F46E5, #7C3AED); transition: width 0.5s ease; }
+    .filter-row { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .filter-tab { background: white; border: 1px solid #E5E7EB; color: #374151; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+    .filter-tab.active { background: #4F46E5; border-color: #4F46E5; color: white; }
+
+    .cat-section { background: white; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); overflow: hidden; margin-bottom: 12px; }
+    .cat-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; cursor: pointer; user-select: none; transition: background 0.15s; }
+    .cat-header:hover { background: #F9FAFB; }
+    .cat-header-left { display: flex; align-items: center; gap: 12px; }
+    .cat-icon { font-size: 18px; }
+    .cat-name { font-size: 14px; font-weight: 600; }
+    .cat-prog { font-size: 12px; color: #6B7280; }
+    .cat-header-right { display: flex; align-items: center; gap: 10px; }
+    .cat-pbar { width: 80px; height: 6px; background: #E5E7EB; border-radius: 100px; overflow: hidden; }
+    .cat-pbar-fill { height: 100%; border-radius: 100px; background: #4F46E5; }
+    .cat-pct { font-size: 12px; font-weight: 600; color: #4F46E5; min-width: 34px; text-align: right; }
+    .cat-toggle { font-size: 12px; color: #9CA3AF; transition: transform 0.2s; }
+    .cat-toggle.open { transform: rotate(180deg); }
+    .task-list { display: none; border-top: 1px solid #F3F4F6; }
+    .task-list.open { display: block; }
+    .task-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #F9FAFB; }
+    .task-item:last-child { border-bottom: none; }
+    .task-item:hover { background: #FAFAFA; }
+    .task-status-btn { flex-shrink: 0; width: 22px; height: 22px; border-radius: 6px; border: 2px solid #D1D5DB; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: all 0.15s; margin-top: 1px; }
+    .task-status-btn.done { background: #059669; border-color: #059669; color: white; }
+    .task-status-btn.in_progress { background: #D97706; border-color: #D97706; color: white; }
+    .task-body { flex: 1; }
+    .task-name { font-size: 13px; color: #1a1a2e; line-height: 1.4; }
+    .task-name.done-text { text-decoration: line-through; color: #9CA3AF; }
+    .task-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+    .priority-badge { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .priority-badge.critical { background: #FEE2E2; color: #991B1B; }
+    .priority-badge.high { background: #FFF7ED; color: #C2410C; }
+    .priority-badge.medium { background: #FFFBEB; color: #92400E; }
+    .priority-badge.low { background: #F0FDF4; color: #166534; }
+    .task-status-lbl { font-size: 11px; color: #9CA3AF; }
+
+    .page-center { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; text-align: center; color: #6B7280; }
+    .page-center .icon { font-size: 36px; margin-bottom: 12px; }
+    .page-center h3 { font-size: 15px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .btn-seed-cta { margin-top: 16px; background: #4F46E5; color: white; border: none; padding: 10px 22px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-seed-cta:disabled { opacity: 0.5; cursor: default; }
+
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1a1a2e; color: white; padding: 10px 20px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity 0.3s; z-index: 999; pointer-events: none; }
+    .toast.show { opacity: 1; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media(max-width:700px){ .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-left">
+      <a class="back-btn" href="/admin">&#8592; Admin</a>
+      <div>
+        <h1 id="biz-name">Loading&hellip;</h1>
+        <div class="biz-sub" id="biz-sub"></div>
+      </div>
+    </div>
+    <div id="header-actions"></div>
+  </div>
+
+  <nav class="tab-nav">
+    <button class="tab-btn active" data-tab="overview">&#128200; Overview</button>
+    <button class="tab-btn" data-tab="reviews">&#128172; Reviews</button>
+    <button class="tab-btn" data-tab="checklist">&#9989; SEO Checklist</button>
+    <button class="tab-btn" data-tab="seo">&#128269; SEO Score</button>
+    <button class="tab-btn" data-tab="qr">&#128241; QR Code</button>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview" class="page active">
+    <div class="stat-grid" id="ov-stats"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>&#11088; Rating Distribution</h3>
+        <div id="ov-bars"></div>
+      </div>
+      <div class="card">
+        <h3>&#128200; Weekly Trend</h3>
+        <div id="ov-trend" style="font-size:14px;color:#6B7280;padding:8px 0">Loading&hellip;</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>&#128338; Recent Reviews</h3>
+      <div id="ov-recent"></div>
+    </div>
+  </div>
+
+  <!-- REVIEWS -->
+  <div id="tab-reviews" class="page">
+    <div class="card">
+      <h3>&#128172; All Reviews</h3>
+      <div class="filter-bar">
+        <label>Status:</label>
+        <select id="rv-status">
+          <option value="">All</option>
+          <option value="redirected_to_google">Redirected to Google</option>
+          <option value="ai_generated">AI Generated</option>
+          <option value="copied">Copied</option>
+          <option value="filtered">Filtered</option>
+          <option value="pending">Pending</option>
+        </select>
+        <label>Rating:</label>
+        <select id="rv-rating">
+          <option value="">All</option>
+          <option value="5">5 ★</option>
+          <option value="4">4 ★</option>
+          <option value="3">3 ★</option>
+          <option value="2">2 ★</option>
+          <option value="1">1 ★</option>
+        </select>
+      </div>
+      <div id="rv-list"><div class="page-center"><div class="icon">&#9202;</div><h3>Loading&hellip;</h3></div></div>
+      <div class="pagination" id="rv-pagination"></div>
+    </div>
+  </div>
+
+  <!-- SEO CHECKLIST -->
+  <div id="tab-checklist" class="page">
+    <div id="checklist-content">
+      <div class="page-center"><div class="icon">&#9202;</div><h3>Loading checklist&hellip;</h3></div>
+    </div>
+  </div>
+
+  <!-- SEO SCORE -->
+  <div id="tab-seo" class="page">
+    <div class="grid-2">
+      <div class="card">
+        <h3>&#128202; SEO Score</h3>
+        <div class="seo-score-wrap">
+          <div class="score-circle" id="seo-circle">
+            <div class="score-inner">
+              <div class="score-num" id="seo-num">&#8212;</div>
+              <div class="score-max">/100</div>
+            </div>
+          </div>
+          <div id="seo-breakdown" style="flex:1"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>&#128201; Metrics</h3>
+        <div id="seo-metrics"></div>
+      </div>
+    </div>
+    <div class="card"><h3>&#128269; Top Keywords</h3><div id="seo-keywords" style="padding:4px 0"></div></div>
+    <div class="card"><h3>&#128161; Recommendations</h3><div id="seo-recs"></div></div>
+  </div>
+
+  <!-- QR CODE -->
+  <div id="tab-qr" class="page">
+    <div class="card" style="max-width:420px">
+      <h3>&#128241; QR Code</h3>
+      <div class="qr-wrap">
+        <img id="qr-img" src="" alt="QR Code" onerror="this.style.display='none'">
+        <div class="qr-actions">
+          <a id="qr-download" download="qr.png" class="qr-link">&#128229; Download</a>
+          <a id="qr-card-link" target="_blank" rel="noopener noreferrer" class="qr-link">&#128424; Print Card</a>
+          <a id="qr-pdf-link" target="_blank" rel="noopener noreferrer" class="qr-link">&#128196; PDF</a>
+        </div>
+        <p style="margin-top:14px;font-size:12px;color:#6B7280">Review URL:</p>
+        <p id="review-url" style="font-size:12px;color:#4338CA;word-break:break-all;margin-top:4px;font-family:monospace;"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+  (function () {
+    'use strict';
+    var API = window.location.origin;
+    var bizId = location.pathname.split('/').pop();
+    var BIZ_Q = '?bizId=' + encodeURIComponent(bizId);
+    var loaded = {};
+    var rvPage = 1;
+
+    function toast(msg, dur) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(function () { t.classList.remove('show'); }, dur || 2500);
+    }
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function fmtLabel(k) {
+      return k.replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+    }
+
+    /* ===== Tab nav ===== */
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var tab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.querySelectorAll('.page').forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById('tab-' + tab).classList.add('active');
+        if (!loaded[tab]) {
+          loaded[tab] = true;
+          var fns = { overview: loadOverview, reviews: loadReviews, checklist: loadChecklist, seo: loadSEO, qr: loadQR };
+          if (fns[tab]) fns[tab]();
+        }
+      });
+    });
+
+    /* ===== Review card ===== */
+    function reviewCard(r) {
+      var stars = '★'.repeat(r.rating || 0) + '☆'.repeat(5 - (r.rating || 0));
+      var badgeCls = 'badge-' + (r.status || 'pending').replace(/ /g,'_');
+      var badgeTxt = esc((r.status||'').replace(/_/g,' '));
+      return '<div class="review-item">' +
+        '<div class="review-header"><span class="review-name">' + esc(r.customerName || 'Anonymous') + '</span>' +
+        '<span class="review-rating">' + stars + '</span>' +
+        '<span class="review-date">' + (r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '') + '</span></div>' +
+        '<div class="review-text">' + esc(r.reviewText || r.feedbackText || '—') + '</div>' +
+        '<span class="status-badge ' + badgeCls + '">' + badgeTxt + '</span>' +
+        '</div>';
+    }
+
+    /* ===== OVERVIEW ===== */
+    async function loadOverview() {
+      try {
+        var res = await fetch(API + '/api/dashboard/stats' + BIZ_Q, { credentials: 'include' });
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        var d = await res.json();
+        var ov = d.overview;
+        document.getElementById('ov-stats').innerHTML =
+          scard('', ov.totalReviews, 'Total Reviews') + scard('green', ov.positiveReviews, 'Published') +
+          scard('amber', ov.filteredReviews, 'Filtered') + scard('blue', ov.avgRating || '—', 'Avg Rating');
+
+        var maxC = Math.max.apply(null, Object.values(d.ratingDistribution).concat([1]));
+        document.getElementById('ov-bars').innerHTML = [5,4,3,2,1].map(function(s) {
+          var c = d.ratingDistribution[s] || 0;
+          var cls = s >= 4 ? 'high' : s === 3 ? 'mid' : 'low';
+          return '<div class="rating-bar-row"><span class="stars">' + s + ' ★</span>' +
+            '<div class="bar-track"><div class="bar-fill ' + cls + '" style="width:' + (c/maxC*100) + '%"></div></div>' +
+            '<span class="bar-count">' + c + '</span></div>';
+        }).join('');
+
+        var tr = d.trend; var chg = tr.change;
+        var arr = chg > 0 ? '↑' : chg < 0 ? '↓' : '→';
+        var clr = chg > 0 ? '#059669' : chg < 0 ? '#DC2626' : '#6B7280';
+        document.getElementById('ov-trend').innerHTML =
+          '<div style="font-size:24px;font-weight:700;color:#1a1a2e;margin-bottom:6px">' + tr.thisWeek + ' this week</div>' +
+          '<div style="font-size:13px;color:' + clr + ';margin-bottom:4px">' + arr + ' ' + Math.abs(chg) + '% vs last week</div>' +
+          '<div style="font-size:12px;color:#9CA3AF">Last week: ' + tr.lastWeek + ' reviews</div>';
+
+        document.getElementById('ov-recent').innerHTML = (d.recentReviews || []).length > 0
+          ? d.recentReviews.map(reviewCard).join('')
+          : '<div style="text-align:center;padding:20px;color:#9CA3AF">No reviews yet</div>';
+      } catch (err) {
+        document.getElementById('ov-stats').innerHTML = '<p style="color:red;padding:10px">' + esc(err.message) + '</p>';
+      }
+    }
+    function scard(cls, val, lbl) {
+      return '<div class="stat-card ' + cls + '"><div class="num">' + val + '</div><div class="lbl">' + lbl + '</div></div>';
+    }
+
+    /* ===== REVIEWS ===== */
+    async function loadReviews() {
+      var status = document.getElementById('rv-status').value;
+      var rating = document.getElementById('rv-rating').value;
+      var listEl = document.getElementById('rv-list');
+      listEl.innerHTML = '<div class="page-center"><div class="icon">&#9202;</div><h3>Loading&#8230;</h3></div>';
+      try {
+        var params = new URLSearchParams({ page: rvPage, limit: 15, bizId: bizId });
+        if (status) params.set('status', status);
+        if (rating) params.set('rating', rating);
+        var res = await fetch(API + '/api/dashboard/reviews?' + params, { credentials: 'include' });
+        var d = await res.json();
+        listEl.innerHTML = (d.reviews || []).length > 0
+          ? d.reviews.map(reviewCard).join('')
+          : '<div style="text-align:center;padding:30px;color:#9CA3AF">No reviews match your filters</div>';
+        var pages = (d.pagination || {}).pages || 0;
+        if (pages > 1) {
+          document.getElementById('rv-pagination').innerHTML = Array.from({length: pages}, function (_, i) {
+            return '<button class="' + (i+1 === rvPage ? 'active' : '') + '" data-p="' + (i+1) + '">' + (i+1) + '</button>';
+          }).join('');
+          document.querySelectorAll('#rv-pagination button').forEach(function (btn) {
+            btn.addEventListener('click', function () { rvPage = parseInt(btn.dataset.p); loadReviews(); });
+          });
+        } else { document.getElementById('rv-pagination').innerHTML = ''; }
+      } catch (err) {
+        listEl.innerHTML = '<p style="color:red;padding:10px">' + esc(err.message) + '</p>';
+      }
+    }
+    document.getElementById('rv-status').addEventListener('change', function () { rvPage = 1; loadReviews(); });
+    document.getElementById('rv-rating').addEventListener('change', function () { rvPage = 1; loadReviews(); });
+
+    /* ===== CHECKLIST ===== */
+    var CAT_META = {
+      onboarding:  { icon: '&#128640;', label: 'Onboarding' },
+      gbp:         { icon: '&#128205;', label: 'Google Business Profile' },
+      website:     { icon: '&#127760;', label: 'Website SEO' },
+      citations:   { icon: '&#128203;', label: 'Local Listings / Citations' },
+      backlinks:   { icon: '&#128279;', label: 'Backlinks' },
+      content:     { icon: '&#128221;', label: 'Content' },
+      technical:   { icon: '&#9881;',   label: 'Technical SEO' },
+      social:      { icon: '&#128241;', label: 'Social Media' },
+      review:      { icon: '&#11088;',  label: 'Reviews' },
+      reporting:   { icon: '&#128202;', label: 'Reporting' }
+    };
+    var S_CYCLE = { pending: 'in_progress', in_progress: 'done', done: 'pending' };
+    var S_ICON  = { pending: '', in_progress: '&#9654;', done: '&#10003;' };
+    var S_LBL   = { pending: 'Pending', in_progress: 'In Progress', done: 'Done' };
+
+    async function loadChecklist(filterStatus) {
+      var el = document.getElementById('checklist-content');
+      try {
+        var url = API + '/api/seo-tasks/' + encodeURIComponent(bizId);
+        if (filterStatus && filterStatus !== 'all') url += '?status=' + filterStatus;
+        var res = await fetch(url, { credentials: 'include' });
+        var d = await res.json();
+        var prog = d.progress || {}, grouped = d.tasks || {};
+        if (!prog.total || prog.total === 0) { renderEmpty(); return; }
+
+        var html = '<div class="stat-grid">' +
+          scard('', prog.total || 0, 'Total') + scard('green', prog.done || 0, 'Done') +
+          scard('amber', prog.inProgress || 0, 'In Progress') + scard('', prog.pending || 0, 'Pending') +
+          scard('purple', (prog.percentage || 0) + '%', 'Progress') +
+          '</div>' +
+          '<div class="card" style="margin-bottom:16px"><h3>Overall Progress</h3>' +
+          '<div class="progress-bar-outer"><div class="progress-bar-inner" style="width:' + (prog.percentage||0) + '%"></div></div>' +
+          '</div>' +
+          '<div class="filter-row" id="cl-filters">' +
+          ['all','pending','in_progress','done'].map(function(f){
+            var isActive = (!filterStatus && f==='all') || filterStatus===f;
+            return '<button class="filter-tab ' + (isActive?'active':'') + '" data-filter="' + f + '">' + (f==='all'?'All':S_LBL[f]||f) + '</button>';
+          }).join('') + '</div>';
+
+        Object.keys(CAT_META).forEach(function (cat) {
+          var tasks = grouped[cat]; if (!tasks || tasks.length === 0) return;
+          var meta = CAT_META[cat];
+          var doneC = tasks.filter(function(t){return t.status==='done';}).length;
+          var pct = Math.round((doneC / tasks.length) * 100);
+          html += '<div class="cat-section">' +
+            '<div class="cat-header" data-cat="' + cat + '">' +
+              '<div class="cat-header-left"><span class="cat-icon">' + meta.icon + '</span>' +
+                '<div><div class="cat-name">' + meta.label + '</div><div class="cat-prog">' + doneC + ' / ' + tasks.length + ' done</div></div>' +
+              '</div>' +
+              '<div class="cat-header-right">' +
+                '<div class="cat-pbar"><div class="cat-pbar-fill" style="width:' + pct + '%"></div></div>' +
+                '<span class="cat-pct">' + pct + '%</span>' +
+                '<span class="cat-toggle">&#9660;</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="task-list" id="tl-' + cat + '">' +
+            tasks.map(function(task) {
+              var st = task.status || 'pending'; var pri = (task.priority || 'medium').toLowerCase();
+              return '<div class="task-item" data-task-id="' + task._id + '" data-biz-id="' + esc(task.businessId||bizId) + '">' +
+                '<button class="task-status-btn ' + st + '" data-task-id="' + task._id + '" data-status="' + st + '">' + (S_ICON[st]||'') + '</button>' +
+                '<div class="task-body">' +
+                  '<div class="task-name' + (st==='done'?' done-text':'') + '">' + esc(task.taskName) + '</div>' +
+                  '<div class="task-meta">' +
+                    '<span class="priority-badge ' + pri + '">' + pri + '</span>' +
+                    '<span class="task-status-lbl">' + S_LBL[st] + '</span>' +
+                    (task.description ? '<span class="task-status-lbl"> &middot; ' + esc(task.description.substring(0,60)) + (task.description.length>60?'\u2026':'') + '</span>' : '') +
+                  '</div>' +
+                '</div></div>';
+            }).join('') +
+            '</div></div>';
+        });
+
+        el.innerHTML = html;
+
+        el.querySelectorAll('.cat-header').forEach(function (h) {
+          h.addEventListener('click', function () {
+            var tl = document.getElementById('tl-' + h.dataset.cat);
+            var ic = h.querySelector('.cat-toggle');
+            if (tl) { tl.classList.toggle('open'); if (ic) ic.classList.toggle('open'); }
+          });
+        });
+        el.querySelectorAll('.task-status-btn').forEach(function (btn) {
+          btn.addEventListener('click', function (e) { e.stopPropagation(); cycleTask(btn); });
+        });
+        el.querySelectorAll('#cl-filters .filter-tab').forEach(function (t) {
+          t.addEventListener('click', function () { loadChecklist(t.dataset.filter); });
+        });
+      } catch (err) {
+        el.innerHTML = '<div class="page-center"><div class="icon">&#9888;</div><h3>Error</h3><p>' + esc(err.message) + '</p></div>';
+      }
+    }
+
+    function renderEmpty() {
+      document.getElementById('checklist-content').innerHTML =
+        '<div class="page-center"><div class="icon">&#128203;</div><h3>No SEO Checklist Yet</h3>' +
+        '<p>Seed the default 100+ task checklist to get started</p>' +
+        '<button class="btn-seed-cta" id="btn-seed-cta">&#127807; Seed 100+ Tasks Now</button></div>';
+      document.getElementById('btn-seed-cta').addEventListener('click', seedChecklist);
+    }
+
+    async function cycleTask(btn) {
+      var taskId = btn.dataset.taskId; var cur = btn.dataset.status; var next = S_CYCLE[cur] || 'pending';
+      btn.disabled = true;
+      try {
+        var bId = btn.closest('.task-item').dataset.bizId || bizId;
+        var res = await fetch(API + '/api/seo-tasks/' + encodeURIComponent(bId) + '/task/' + encodeURIComponent(taskId), {
+          method: 'PUT', credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: next })
+        });
+        var d = await res.json(); if (!res.ok) throw new Error(d.error || 'Failed');
+        btn.dataset.status = next; btn.className = 'task-status-btn ' + next; btn.innerHTML = S_ICON[next] || '';
+        var item = btn.closest('.task-item');
+        var nm = item.querySelector('.task-name'); if (nm) nm.className = 'task-name' + (next==='done' ? ' done-text' : '');
+        var lb = item.querySelector('.task-status-lbl'); if (lb) lb.textContent = S_LBL[next];
+        toast(S_LBL[next] + ' \u2713');
+      } catch (err) { toast('Error: ' + err.message, 3000); }
+      finally { btn.disabled = false; }
+    }
+
+    async function seedChecklist() {
+      var btn = document.getElementById('btn-seed-cta') || document.getElementById('btn-hdr-seed');
+      if (btn) { btn.disabled = true; btn.textContent = 'Seeding\u2026'; }
+      try {
+        var res = await fetch(API + '/api/seo-tasks/' + encodeURIComponent(bizId) + '/seed-checklist', { method: 'POST', credentials: 'include' });
+        var d = await res.json(); if (!res.ok) throw new Error(d.error || 'Failed');
+        toast(d.message || 'Seeded ' + (d.count || '') + ' tasks!', 3000);
+        loaded['checklist'] = false;
+        setTimeout(function () { loaded['checklist'] = true; loadChecklist(); }, 400);
+      } catch (err) {
+        alert('Seed error: ' + err.message);
+        if (btn) { btn.disabled = false; btn.textContent = '\uD83C\uDF31 Seed 100+ Tasks Now'; }
+      }
+    }
+
+    /* ===== SEO SCORE ===== */
+    async function loadSEO() {
+      try {
+        var res = await fetch(API + '/api/seo/score' + BIZ_Q, { credentials: 'include' });
+        var d = await res.json();
+        var score = d.seoScore || 0;
+        document.getElementById('seo-num').textContent = score;
+        document.getElementById('seo-circle').style.background = 'conic-gradient(#4F46E5 ' + (score * 3.6) + 'deg, #e0e0e0 0deg)';
+        document.getElementById('seo-breakdown').innerHTML = Object.entries(d.scoreBreakdown || {}).map(function(e){
+          return '<div class="breakdown-item"><span>' + fmtLabel(e[0]) + ' (' + e[1].value + ')</span><span style="font-weight:600">' + e[1].score + '/' + e[1].max + '</span></div>';
+        }).join('');
+        document.getElementById('seo-metrics').innerHTML = Object.entries(d.metrics || {}).map(function(e){
+          return '<div class="metric-item"><span>' + fmtLabel(e[0]) + '</span><span style="font-weight:600">' + e[1] + '</span></div>';
+        }).join('');
+        document.getElementById('seo-keywords').innerHTML = (d.topKeywords || []).length > 0
+          ? d.topKeywords.map(function(k){ return '<span class="keyword-tag">' + esc(k.word) + ' (' + k.count + ')</span>'; }).join('')
+          : '<span style="color:#9CA3AF;font-size:13px">No keyword data yet</span>';
+        document.getElementById('seo-recs').innerHTML = (d.recommendations || []).map(function(r){
+          return '<div class="rec-item"><span class="rec-icon">' + r.icon + '</span><div><div class="rec-title">' + esc(r.title) + '</div><div class="rec-desc">' + esc(r.description) + '</div></div></div>';
+        }).join('');
+      } catch (err) { document.getElementById('seo-num').textContent = '?'; }
+    }
+
+    /* ===== QR ===== */
+    function loadQR() {
+      var id = encodeURIComponent(bizId);
+      document.getElementById('qr-img').src = API + '/api/qr/' + id;
+      document.getElementById('qr-download').href = API + '/api/qr/' + id;
+      document.getElementById('qr-card-link').href = API + '/api/qr/' + id + '/card';
+      document.getElementById('qr-pdf-link').href = API + '/api/qr/' + id + '/pdf';
+      document.getElementById('review-url').textContent = API + '/review/' + bizId;
+    }
+
+    /* ===== Init ===== */
+    (async function init() {
+      try {
+        var r = await fetch(API + '/api/auth/me', { credentials: 'include' });
+        if (!r.ok) { window.location.href = '/login'; return; }
+        var data = await r.json();
+        if (!['super_admin', 'seo_manager'].includes(data.user && data.user.role)) {
+          window.location.href = '/login'; return;
+        }
+      } catch (e) { window.location.href = '/login'; return; }
+
+      try {
+        var br = await fetch(API + '/api/admin/businesses', { credentials: 'include' });
+        var bd = await br.json();
+        var biz = (bd.businesses || []).find(function(b) { return b.businessId === bizId; });
+        if (biz) {
+          document.getElementById('biz-name').textContent = biz.name;
+          document.getElementById('biz-sub').textContent = (biz.industry || '') + ' \u00b7 ' + biz.businessId;
+          document.title = biz.name + ' \u2014 Manage';
+        }
+        document.getElementById('header-actions').innerHTML =
+          '<button id="btn-hdr-seed" class="btn-hdr">&#127807; Seed Checklist</button>';
+        document.getElementById('btn-hdr-seed').addEventListener('click', function () {
+          document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active');});
+          document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+          document.querySelector('[data-tab="checklist"]').classList.add('active');
+          document.getElementById('tab-checklist').classList.add('active');
+          if (!loaded['checklist']) { loaded['checklist'] = true; loadChecklist(); }
+          seedChecklist();
+        });
+      } catch(e) {}
+
+      loaded['overview'] = true;
+      loadOverview();
+      loadQR();
+    })();
+  })();
+  </script>
+</body>
+</html>

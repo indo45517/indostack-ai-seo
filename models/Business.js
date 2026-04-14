@@ -2,58 +2,136 @@ const mongoose = require('mongoose');
 const crypto = require('crypto');
 
 const businessSchema = new mongoose.Schema({
-  // Unique short ID used in URLs
   businessId: {
     type: String,
     unique: true,
-    default: () => crypto.randomBytes(4).toString('hex') // e.g., "a3f2b1c9"
+    default: () => crypto.randomBytes(4).toString('hex')
   },
 
-  // Basic info
+  // ===== BASIC INFO =====
   name: { type: String, required: true },
-  industry: {
-    type: String,
-    default: 'business' // restaurant, salon, clinic, etc.
+  slug: { type: String, unique: true, sparse: true },
+  industry: { type: String, default: 'other' },
+  description: { type: String, default: '' },
+
+  // ===== NAP (Name, Address, Phone) =====
+  nap: {
+    businessName: String,
+    address: {
+      street: String,
+      city: String,
+      state: String,
+      pincode: String,
+      country: { type: String, default: 'India' }
+    },
+    phone: String,
+    email: String,
+    website: String
   },
 
-  // THE key field — their Google review URL
-  googleReviewUrl: {
-    type: String,
-     default: ''
-    // Format: https://search.google.com/local/writereview?placeid=XXXXX
+  // ===== GOOGLE BUSINESS PROFILE =====
+  google: {
+    placeId: { type: String, required: true },
+    reviewUrl: String,
+    accountId: String,
+    locationId: String,
+    mapsUrl: String,
+    profileConnected: { type: Boolean, default: false },
+    lastSyncedAt: Date
   },
 
-  // Google Place ID (to generate the URL)
-  googlePlaceId: {
-    type: String,
-    required: true
-  },
-
-  // Branding
+  // ===== BACKWARD COMPAT (old fields still used by QR routes) =====
+  googlePlaceId: { type: String },
+  googleReviewUrl: { type: String, default: '' },
   logo: String,
   primaryColor: { type: String, default: '#4F46E5' },
+  aiContext: { type: String, default: '' },
+  aiKeywords: { type: [String], default: [] },
 
-  // AI review context — helps generate better reviews
-  aiContext: {
-    type: String,
-    default: ''
-    // e.g., "Family Italian restaurant known for wood-fired pizza"
-  },
-  aiKeywords: {
-    type: [String],
-    default: []
-    // e.g., ["pizza", "pasta", "cozy atmosphere", "friendly staff"]
+  // ===== SOCIAL PROFILES =====
+  socials: {
+    facebook: String,
+    instagram: String,
+    twitter: String,
+    linkedin: String,
+    youtube: String
   },
 
+  // ===== SERVICES & CATEGORIES =====
+  categories: {
+    primary: String,
+    secondary: [String]
+  },
+  services: [String],
+  serviceAreas: [String],
+  targetKeywords: [String],
+
+  // ===== BRANDING =====
+  branding: {
+    logo: String,
+    primaryColor: { type: String, default: '#4F46E5' },
+    coverPhoto: String
+  },
+
+  // ===== AI REVIEW CONFIG =====
+  ai: {
+    context: { type: String, default: '' },
+    keywords: { type: [String], default: [] }
+  },
+
+  // ===== OPERATIONS =====
+  hours: {
+    monday: String,
+    tuesday: String,
+    wednesday: String,
+    thursday: String,
+    friday: String,
+    saturday: String,
+    sunday: String
+  },
+
+  // ===== TEAM =====
+  assignedManager: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  clientUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+
+  // ===== SUBSCRIPTION =====
+  subscription: {
+    plan: { type: String, enum: ['starter', 'pro', 'enterprise'], default: 'starter' },
+    startDate: Date,
+    renewalDate: Date,
+    monthlyFee: Number
+  },
+
+  // ===== CREDENTIALS VAULT =====
+  credentials: [{
+    platform: String,
+    username: String,
+    password: String,
+    url: String,
+    notes: String,
+    addedAt: { type: Date, default: Date.now }
+  }],
+
+  // ===== STATUS =====
+  onboardingCompleted: { type: Boolean, default: false },
   isActive: { type: Boolean, default: true },
-  deactivatedAt: { type: Date, default: null }
+  deactivatedAt: Date
 }, { timestamps: true });
 
-// Auto-generate Google Review URL from Place ID
 businessSchema.pre('validate', function (next) {
-  if (this.googlePlaceId) {
-    this.googleReviewUrl =
-      `https://search.google.com/local/writereview?placeid=${this.googlePlaceId}`;
+  // Support both old (googlePlaceId) and new (google.placeId) field
+  const placeId = this.google?.placeId || this.googlePlaceId;
+  if (placeId) {
+    const url = `https://search.google.com/local/writereview?placeid=${placeId}`;
+    // Ensure google sub-document is populated
+    if (!this.google) this.google = {};
+    this.google.placeId = placeId;
+    this.google.reviewUrl = url;
+    this.googleReviewUrl = url;
+    this.googlePlaceId = placeId;
+  }
+  if (this.isModified('name') && !this.slug) {
+    this.slug = this.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   }
   next();
 });
